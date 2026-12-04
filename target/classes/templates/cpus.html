@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <title>lab5 - CPUs</title>
+  </head>
+  <body>
+    <form th:action="@{/cpus/search}" method="get">
+      <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by name..."/>
+      <button type="submit">Search</button>
+    </form>
+    <button type="button" onclick="openModal()">+ Add a new CPU</button>
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a th:href="@{/cpus}">ID</a>
+          </th>
+          <th>
+            <a th:href="@{/cpus/sort/cpuModel}">CPU Model</a>
+          </th>
+          <th>
+            <a th:href="@{/cpus/sort/socket}">Socket</a>
+          </th>
+          <th>
+            <a th:href="@{/cpus/sort/coreCount}">Core Count</a>
+          </th>
+          <th>
+            <a th:href="@{/cpus/sort/frequency}">Frequency</a>
+          </th>
+          <th>
+            <a th:href="@{/cpus/sort/power}">Power</a>
+          </th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${cpus}">
+          <td th:text="${c.id}">1</td>
+          <td th:text="${c.cpuModel}">CPU Model</td>
+          <td th:text="${c.socket}">Socket</td>
+          <td th:text="${c.coreCount}">Core Count</td>
+          <td th:text="${c.frequency} + ' GHz'">Frequency</td>
+          <td th:text="${c.power} + ' W'">Power</td>
+          <td>
+            <a th:href="@{'/cpus/update/' + ${c.id}}">Edit</a>
+          </td>
+          <td>
+            <a th:href="@{'/cpus/delete/' + ${c.id}}">Delete</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(cpus)}">
+          <td colspan="8">No CPUs found</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="clientModal" th:style="${cpu?.id == null} ? 'display: none' : 'display: block'">
+      <h3 th:text="${cpu?.id != null} ? 'Edit CPU' : 'Add CPU'">CPU</h3>
+      <form th:action="@{/cpus}" method="post">
+        <input type="hidden" name="id" th:value="${cpu?.id}"/>
+        <label>CPU Model:</label>
+        <input type="text" name="cpuModel" th:value="${cpu?.cpuModel}" required/>
+        <br>
+        <label>Socket:</label>
+        <input type="text" name="socket" th:value="${cpu?.socket}" required/>
+        <br>
+        <label>Core Count:</label>
+        <input type="number" name="coreCount" th:value="${cpu?.coreCount}" required/>
+        <br>
+        <label>Frequency (GHz):</label>
+        <input type="number" step="any" name="frequency" th:value="${cpu?.frequency}" required/>
+        <br>
+        <label>Power (W):</label>
+        <input type="number" name="power" th:value="${cpu?.power}" required/>
+        <br>
+        <button type="submit">Save</button>
+        <a th:href="@{/cpus}">Cancel</a>
+      </form>
+    </div>
+    <script>
+      function openModal()
+      {
+        document.getElementById('clientModal').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

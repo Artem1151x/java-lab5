@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <title>lab5 - PSUs</title>
+  </head>
+  <body>
+    <form th:action="@{/psus/search}" method="get">
+      <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by name..."/>
+      <button type="submit">Search</button>
+    </form>
+    <button type="button" onclick="openModal()">+ Add a new PSU</button>
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a th:href="@{/psus}">ID</a>
+          </th>
+          <th>
+            <a th:href="@{/psus/sort/psuModel}">PSU Model</a>
+          </th>
+          <th>
+            <a th:href="@{/psus/sort/powerRating}">Power Rating</a>
+          </th>
+          <th>
+            <a th:href="@{/psus/sort/efficiency}">Efficiency</a>
+          </th>
+          <th>
+            <a th:href="@{/psus/sort/formFactor}">Form Factor</a>
+          </th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${psus}">
+          <td th:text="${c.id}">1</td>
+          <td th:text="${c.psuModel}">PSU Model</td>
+          <td th:text="${c.powerRating} + ' W'">Power Rating</td>
+          <td th:text="${c.efficiency}">Efficiency</td>
+          <td th:text="${c.formFactor}">Form Factor</td>
+          <td>
+            <a th:href="@{'/psus/update/' + ${c.id}}">Edit</a>
+          </td>
+          <td>
+            <a th:href="@{'/psus/delete/' + ${c.id}}">Delete</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(psus)}">
+          <td colspan="7">No PSUs found</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="clientModal" th:style="${psu?.id == null} ? 'display: none' : 'display: block'">
+      <h3 th:text="${psu?.id != null} ? 'Edit PSU' : 'Add PSU'">PSU</h3>
+      <form th:action="@{/psus}" method="post">
+        <input type="hidden" name="id" th:value="${psu?.id}"/>
+        <label>PSU Model:</label>
+        <input type="text" name="psuModel" th:value="${psu?.psuModel}" required/>
+        <br>
+        <label>Power Rating (W):</label>
+        <input type="number" name="powerRating" th:value="${psu?.powerRating}" required/>
+        <br>
+        <label>Efficiency:</label>
+        <input type="text" name="efficiency" th:value="${psu?.efficiency}" required/>
+        <br>
+        <label>Form Factor:</label>
+        <input type="text" name="formFactor" th:value="${psu?.formFactor}" required/>
+        <br>
+        <button type="submit">Save</button>
+        <a th:href="@{/psus}">Cancel</a>
+      </form>
+    </div>
+    <script>
+      function openModal()
+      {
+        document.getElementById('clientModal').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

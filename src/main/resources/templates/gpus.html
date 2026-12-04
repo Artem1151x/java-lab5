@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <title>lab5 - GPUs</title>
+  </head>
+  <body>
+    <form th:action="@{/gpus/search}" method="get">
+      <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by name..."/>
+      <button type="submit">Search</button>
+    </form>
+    <button type="button" onclick="openModal()">+ Add a new GPU</button>
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a th:href="@{/gpus}">ID</a>
+          </th>
+          <th>
+            <a th:href="@{/gpus/sort/gpuModel}">GPU Model</a>
+          </th>
+          <th>
+            <a th:href="@{/gpus/sort/shaderUnits}">Shader Units</a>
+          </th>
+          <th>
+            <a th:href="@{/gpus/sort/coreClock}">Core Clock</a>
+          </th>
+          <th>
+            <a th:href="@{/gpus/sort/memoryCapacity}">Memory Capacity</a>
+          </th>
+          <th>
+            <a th:href="@{/gpus/sort/power}">Power</a>
+          </th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${gpus}">
+          <td th:text="${c.id}">1</td>
+          <td th:text="${c.gpuModel}">GPU Model</td>
+          <td th:text="${c.shaderUnits}">Shader Units</td>
+          <td th:text="${c.coreClock} + ' MHz'">Core Clock</td>
+          <td th:text="${c.memoryCapacity} + ' GB'">Memory Capacity</td>
+          <td th:text="${c.power} + ' W'">Power</td>
+          <td>
+            <a th:href="@{'/gpus/update/' + ${c.id}}">Edit</a>
+          </td>
+          <td>
+            <a th:href="@{'/gpus/delete/' + ${c.id}}">Delete</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(gpus)}">
+          <td colspan="8">No GPUs found</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="clientModal" th:style="${gpu?.id == null} ? 'display: none' : 'display: block'">
+      <h3 th:text="${gpu?.id != null} ? 'Edit GPU' : 'Add GPU'">GPU</h3>
+      <form th:action="@{/gpus}" method="post">
+        <input type="hidden" name="id" th:value="${gpu?.id}"/>
+        <label>GPU Model:</label>
+        <input type="text" name="gpuModel" th:value="${gpu?.gpuModel}" required/>
+        <br>
+        <label>Shader Units:</label>
+        <input type="number" name="shaderUnits" th:value="${gpu?.shaderUnits}" required/>
+        <br>
+        <label>Core Clock (MHz):</label>
+        <input type="number" name="coreClock" th:value="${gpu?.coreClock}" required/>
+        <br>
+        <label>Memory Capacity (GB):</label>
+        <input type="number" name="memoryCapacity" th:value="${gpu?.memoryCapacity}" required/>
+        <br>
+        <label>Power (W):</label>
+        <input type="number" name="power" th:value="${gpu?.power}" required/>
+        <br>
+        <button type="submit">Save</button>
+        <a th:href="@{/gpus}">Cancel</a>
+      </form>
+    </div>
+    <script>
+      function openModal()
+      {
+        document.getElementById('clientModal').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <title>lab5 - Computers</title>
+  </head>
+  <body>
+    <form th:action="@{/computers/search}" method="get">
+      <input type="text" name="keyword" th:value="${keyword}" placeholder="Search by name..."/>
+      <button type="submit">Search</button>
+    </form>
+    <button type="button" onclick="openModal()">+ Add a new computer</button>
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a th:href="@{/computers}">ID</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/computerModel}">Computer Model</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/cpu}">CPU</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/gpu}">GPU</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/memoryCapacity}">Memory Capacity</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/psu}">PSU</a>
+          </th>
+          <th>
+            <a th:href="@{/computers/sort/price}">Price</a>
+          </th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${computers}">
+          <td th:text="${c.id}"></td>
+          <td th:text="${c.computerModel}"></td>
+          <td>
+            <a th:href="@{'/cpus/search?keyword=' + ${c.cpu?.cpuModel}}" th:text="${c.cpu?.cpuModel}">CPU Model</a>
+          </td>
+          <td>
+            <a th:href="@{'/gpus/search?keyword=' + ${c.gpu?.gpuModel}}" th:text="${c.gpu?.gpuModel}">GPU Model</a>
+          </td>
+          <td th:text="${c.memoryCapacity} + ' GB'">Memory Capacity</td>
+          <td>
+            <a th:href="@{'/psus/search?keyword=' + ${c.psu?.psuModel}}" th:text="${c.psu?.psuModel}">PSU Model</a>
+          </td>
+          <td th:text="'$' + ${c.price}">Price</td>
+          <td>
+            <a th:href="@{'/computers/update/' + ${c.id}}">Edit</a>
+          </td>
+          <td>
+            <a th:href="@{'/computers/delete/' + ${c.id}}">Delete</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(computers)}">
+          <td colspan="9">No computers found</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="clientModal" th:style="${computer?.id == null} ? 'display: none' : 'display: block'">
+      <h3 th:text="${computer?.id != null} ? 'Edit computer' : 'Add computer'">Computer</h3>
+      <form th:action="@{/computers}" method="post">
+        <input type="hidden" name="id" th:value="${computer?.id}"/>
+        <label>Computer Model:</label>
+        <input type="text" name="computerModel" th:value="${computer?.computerModel}" required/>
+        <br>
+        <label>CPU:</label>
+        <select name="cpuID">
+          <option th:each="cpu : ${cpus}"
+                  th:value="${cpu.id}"
+                  th:text="${cpu.cpuModel}"
+                  th:selected="${computer?.cpu != null and computer.cpu.id == cpu.id}">
+          </option>
+        </select>
+        <br>
+        <label>GPU:</label>
+        <select name="gpuID">
+          <option th:each="gpu : ${gpus}"
+                  th:value="${gpu.id}"
+                  th:text="${gpu.gpuModel}"
+                  th:selected="${computer?.gpu != null and computer.gpu.id == gpu.id}">
+          </option>
+        </select>
+        <br>
+        <label>Memory Capacity (GB):</label>
+        <input type="number" name="memoryCapacity" th:value="${computer?.memoryCapacity}" required/>
+        <br>
+        <label>PSU:</label>
+        <select name="psuID">
+          <option th:each="psu : ${psus}"
+                  th:value="${psu.id}"
+                  th:text="${psu.psuModel}"
+                  th:selected="${computer?.psu != null and computer.psu.id == psu.id}">
+          </option>
+        </select>
+        <br>
+        <label>Price ($):</label>
+        <input type="number" name="price" th:value="${computer?.price}" required/>
+        <br>
+        <button type="submit">Save</button>
+        <a th:href="@{/computers}">Cancel</a>
+      </form>
+    </div>
+    <script>
+      function openModal()
+      {
+        document.getElementById('clientModal').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>
